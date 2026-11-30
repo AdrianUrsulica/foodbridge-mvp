@@ -1,13 +1,14 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
+from django.db import IntegrityError, transaction
+from django.http import HttpResponseNotAllowed
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
 from accounts.models import User
 from .forms import FoodListingForm
-from .models import FoodListing
-
+from .models import FoodListing, FoodRequest
 
 @login_required
 def food_listings(request):
@@ -15,6 +16,30 @@ def food_listings(request):
         status=FoodListing.Status.AVAILABLE,
         collection_deadline__gt=timezone.now(),
     ).order_by("collection_deadline")
+
+    requested_listing_ids = set()
+
+    if request.user.role == "RECIPIENT":
+        requested_listing_ids = set(
+            FoodRequest.objects.filter(
+                recipient=request.user,
+                status__in=[
+                    FoodRequest.Status.PENDING,
+                    FoodRequest.Status.ACCEPTED,
+                ],
+            ).values_list("food_listing_id", flat=True)
+        )
+
+    for listing in listings:
+        listing.already_requested = (
+            listing.id in requested_listing_ids
+        )
+
+    return render(
+        request,
+        "core/food_listings.html",
+        {"listings": listings},
+    )
 
     return render(
         request,
@@ -139,3 +164,74 @@ def delete_food_listing(request, pk):
         "core/delete_food_listing.html",
         {"listing": listing},
     )
+
+@login_required
+def request_food_listing(request, listing_id):
+
+    # Requests must be submitted using POST.
+    if request.method != "POST":
+        return HttpResponseNotAllowed(["POST"])
+
+    # Only Recipients can request food.
+    if request.user.role != User.Role.RECIPIENT:
+        raise PermissionDenied(
+            "Only Recipients can request food listings."
+        )
+
+    listing = get_object_or_404(
+        FoodListing,
+        pk=listing_id,
+    )
+
+    # Prevent requesting an unavailable listing.
+    if listing.status != FoodListing.Status.AVAILABLE:
+        messages.error(
+            request,
+            "This food listing is no longer available."
+        )
+        return redirect("food_listings")
+
+    # Prevent requesting expired food listings.
+    if listing.collection_deadline <= timezone.now():
+        messages.error(
+            request,
+            "The collection deadline has expired."
+        )
+        return redirect("food_listings")
+
+    # Prevent duplicate active requests.
+    if FoodRequest.objects.filter(
+        recipient=request.user,
+        food_listing=listing,
+        status__in=[
+            FoodRequest.Status.PENDING,
+            FoodRequest.Status.ACCEPTED,
+        ],
+    ).exists():
+        messages.error(
+            request,
+            "You have already requested this food listing."
+        )
+        return redirect("food_listings")
+
+    try:
+        with transaction.atomic():
+            FoodRequest.objects.create(
+                recipient=request.user,
+                food_listing=listing,
+                status=FoodRequest.Status.PENDING,
+            )
+
+    except IntegrityError:
+        messages.error(
+            request,
+            "You already have an active request for this listing."
+        )
+        return redirect("food_listings")
+
+    messages.success(
+        request,
+        "Food request submitted successfully!"
+    )
+
+    return redirect("food_listings")

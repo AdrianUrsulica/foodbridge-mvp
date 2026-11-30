@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 
 {% block title %}Food Listings | FoodBridge{% endblock %}
@@ -10,21 +11,63 @@
 
     {% if listings %}
 
-    <div class="listing-grid">
-        {% for listing in listings %}
-        <div class="listing-card">
-            <h2>{{ listing.title }}</h2>
-            <p><strong>Category:</strong> {{ listing.category }}</p>
-            <p><strong>Quantity:</strong> {{ listing.quantity }}</p>
-            <p><strong>Location:</strong> {{ listing.location }}</p>
-            <p><strong>Collect by:</strong> {{ listing.collection_deadline|date:"j M Y, H:i" }}</p>
+        <div class="listing-grid">
+
+            {% for listing in listings %}
+
+                <div class="listing-card">
+
+                    <h2>{{ listing.title }}</h2>
+
+                    <p><strong>Category:</strong> {{ listing.category }}</p>
+
+                    <p><strong>Quantity:</strong> {{ listing.quantity }}</p>
+
+                    <p><strong>Location:</strong> {{ listing.location }}</p>
+
+                    <p>
+                        <strong>Collect by:</strong>
+                        {{ listing.collection_deadline|date:"j M Y, H:i" }}
+                    </p>
+
+                    {% if user.is_authenticated and user.role == "RECIPIENT" %}
+
+                        {% if listing.already_requested %}
+
+                            <button type="button"
+                                    class="btn-requested"
+                                    disabled>
+                                ✓ Requested
+                            </button>
+
+                        {% else %}
+
+                            <form method="post"
+                                  action="{% url 'request_food_listing' listing.id %}">
+
+                                {% csrf_token %}
+
+                                <button type="submit" class="btn-primary">
+                                    Request Food
+                                </button>
+
+                            </form>
+
+                        {% endif %}
+
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
         </div>
-        {% endfor %}
-    </div>
 
     {% else %}
 
-    <p class="empty-message">No food listings are available right now.</p>
+        <p class="empty-message">
+            No food listings are available right now.
+        </p>
 
     {% endif %}
 
