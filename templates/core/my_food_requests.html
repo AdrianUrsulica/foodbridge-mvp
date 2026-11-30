@@ -1,0 +1,80 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Food Requests | FoodBridge{% endblock %}
+
+{% block content %}
+
+<section class="listings-page">
+
+    <h1>My Food Requests</h1>
+
+    <p>Track the status of your submitted food requests.</p>
+
+    {% if food_requests %}
+
+        <div class="listing-grid">
+
+            {% for food_request in food_requests %}
+
+                <div class="listing-card">
+
+                    <h2>{{ food_request.food_listing.title }}</h2>
+
+                    <p>
+                        <strong>Donor:</strong>
+                        {{ food_request.food_listing.donor.username }}
+                    </p>
+
+                    <p>
+                        <strong>Category:</strong>
+                        {{ food_request.food_listing.category }}
+                    </p>
+
+                    <p>
+                        <strong>Location:</strong>
+                        {{ food_request.food_listing.location }}
+                    </p>
+
+                    <p>
+                        <strong>Submitted:</strong>
+                        {{ food_request.created_at|date:"j M Y, H:i" }}
+                    </p>
+
+                    <p>
+                        <strong>Status:</strong>
+
+                        {% if food_request.status == "pending" %}
+                            <span class="request-status status-pending">
+                                Pending
+                            </span>
+                        {% elif food_request.status == "accepted" %}
+                            <span class="request-status status-accepted">
+                                Accepted
+                            </span>
+                        {% elif food_request.status == "rejected" %}
+                            <span class="request-status status-rejected">
+                                Rejected
+                            </span>
+                        {% else %}
+                            {{ food_request.get_status_display }}
+                        {% endif %}
+                    </p>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <p class="empty-message">
+            You haven't submitted any food requests yet.
+        </p>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

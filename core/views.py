@@ -235,3 +235,32 @@ def request_food_listing(request, listing_id):
     )
 
     return redirect("food_listings")
+
+
+@login_required
+def my_food_requests(request):
+    # Only authenticated Recipients can access this page.
+    if request.user.role != "RECIPIENT":
+        raise PermissionDenied(
+            "Only Recipients can view their food requests."
+        )
+
+    # Retrieve only requests belonging to the logged-in Recipient.
+    food_requests = (
+        FoodRequest.objects.filter(
+            recipient=request.user
+        )
+        .select_related(
+            "food_listing",
+            "food_listing__donor",
+        )
+        .order_by("-created_at", "-id")
+    )
+
+    return render(
+        request,
+        "core/my_food_requests.html",
+        {
+            "food_requests": food_requests,
+        },
+    )

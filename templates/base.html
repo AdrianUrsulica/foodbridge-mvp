@@ -43,6 +43,11 @@
             Food Listings
         </a>
 
+{% if user.is_authenticated and user.role == "RECIPIENT" %}
+    <a href="{% url 'my_food_requests' %}">
+        My Requests
+    </a>
+{% endif %}
         <form method="post" action="{% url 'logout' %}">
             {% csrf_token %}
             <button type="submit" class="btn-logout">
