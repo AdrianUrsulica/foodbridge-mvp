@@ -18,6 +18,12 @@ urlpatterns = [
     ),
 
 path(
+    "my-requests/",
+    views.my_food_requests,
+    name="my_food_requests",
+),
+
+path(
     "<int:listing_id>/request/",
     views.request_food_listing,
     name="request_food_listing",
