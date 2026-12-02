@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Received Food Requests | FoodBridge{% endblock %}
+
+{% block content %}
+
+<section class="listings-page">
+
+    <h1>Received Food Requests</h1>
+
+    <p>Requests that Recipients have made on your food listings.</p>
+
+    {% if food_requests %}
+
+        <div class="listing-grid">
+
+            {% for food_request in food_requests %}
+
+                <div class="listing-card">
+
+                    <h2>{{ food_request.food_listing.title }}</h2>
+
+                    <p>
+                        <strong>Recipient:</strong>
+                        {{ food_request.recipient.username }}
+                    </p>
+
+                    <p>
+                        <strong>Requested:</strong>
+                        {{ food_request.created_at|date:"j M Y, H:i" }}
+                    </p>
+
+                    <p>
+                        <strong>Status:</strong>
+                        {{ food_request.get_status_display }}
+                    </p>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <p class="empty-message">
+            You have not received any food requests yet.
+        </p>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}
