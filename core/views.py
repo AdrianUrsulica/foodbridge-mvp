@@ -235,3 +235,28 @@ def request_food_listing(request, listing_id):
     )
 
     return redirect("food_listings")
+
+
+
+@login_required
+def received_food_requests(request):
+    # Only Donors can see requests made on their listings.
+    if request.user.role != User.Role.DONOR:
+        raise PermissionDenied(
+            "Only Donors can view received food requests."
+        )
+
+    # Only requests for this Donor's own listings, newest first.
+    food_requests = (
+        FoodRequest.objects.filter(
+            food_listing__donor=request.user
+        )
+        .select_related("food_listing", "recipient")
+        .order_by("-created_at", "-id")
+    )
+
+    return render(
+        request,
+        "core/received_food_requests.html",
+        {"food_requests": food_requests},
+    )

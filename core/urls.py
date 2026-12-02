@@ -22,5 +22,10 @@ path(
     views.request_food_listing,
     name="request_food_listing",
 ),
+    path(
+        "received-requests/",
+        views.received_food_requests,
+        name="received_food_requests",
+    ),
 ]
 
