@@ -10,6 +10,7 @@ class FoodListing(models.Model):
     class Status(models.TextChoices):
         AVAILABLE = "available", "Available"
         UNAVAILABLE = "unavailable", "Unavailable"
+        EXPIRED = "expired", "Expired"
 
     donor = models.ForeignKey(
         settings.AUTH_USER_MODEL,
