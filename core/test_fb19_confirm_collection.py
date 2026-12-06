@@ -196,3 +196,130 @@ class FB19ConfirmCollectionTests(TestCase):
             response,
             "Collected on:",
         )
+
+
+class FB19DonorCollectionConfirmationsTests(TestCase):
+
+    def setUp(self):
+        self.donor = User.objects.create_user(
+            username="fb19_collections_donor",
+            email="collections_donor@example.com",
+            password="TestPassword123!",
+            role="DONOR",
+        )
+
+        self.other_donor = User.objects.create_user(
+            username="fb19_collections_other_donor",
+            email="collections_other@example.com",
+            password="TestPassword123!",
+            role="DONOR",
+        )
+
+        self.recipient = User.objects.create_user(
+            username="fb19_collections_recipient",
+            email="collections_recipient@example.com",
+            password="TestPassword123!",
+            role="RECIPIENT",
+        )
+
+        self.listing = FoodListing.objects.create(
+            donor=self.donor,
+            title="Fresh Vegetables",
+            category="Vegetables",
+            quantity=5,
+            location="London",
+            collection_deadline=timezone.now()
+            + timedelta(days=2),
+            status=FoodListing.Status.AVAILABLE,
+        )
+
+        self.food_request = FoodRequest.objects.create(
+            recipient=self.recipient,
+            food_listing=self.listing,
+            status=FoodRequest.Status.ACCEPTED,
+        )
+
+        self.url = reverse("donor_collection_confirmations")
+
+    def test_anonymous_user_redirected_to_login(self):
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/login/", response.url)
+
+    def test_recipient_cannot_access_donor_collections(self):
+        self.client.force_login(self.recipient)
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 403)
+
+    def test_donor_can_access_collections_page(self):
+        self.client.force_login(self.donor)
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(
+            response,
+            "core/donor_collection_confirmations.html",
+        )
+
+    def test_donor_can_see_confirmed_collection(self):
+        self.food_request.collected_at = timezone.now()
+        self.food_request.save(update_fields=["collected_at"])
+
+        self.client.force_login(self.donor)
+
+        response = self.client.get(self.url)
+
+        self.assertContains(response, "Fresh Vegetables")
+        self.assertContains(response, self.recipient.username)
+        self.assertContains(response, "Collection confirmed")
+
+    def test_donor_cannot_see_another_donors_collections(self):
+        self.food_request.collected_at = timezone.now()
+        self.food_request.save(update_fields=["collected_at"])
+
+        self.client.force_login(self.other_donor)
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, "Fresh Vegetables")
+        self.assertNotContains(
+            response,
+            self.recipient.username,
+        )
+
+    def test_unconfirmed_collection_is_not_displayed(self):
+        self.client.force_login(self.donor)
+
+        response = self.client.get(self.url)
+
+        self.assertNotContains(response, "Fresh Vegetables")
+        self.assertContains(
+            response,
+            "No confirmed food collections yet.",
+        )
+
+    def test_donor_navigation_contains_collections_link(self):
+        self.client.force_login(self.donor)
+
+        response = self.client.get(self.url)
+
+        self.assertContains(
+            response,
+            reverse("donor_collection_confirmations"),
+        )
+
+    def test_recipient_navigation_does_not_show_collections(self):
+        self.client.force_login(self.recipient)
+
+        response = self.client.get(reverse("my_food_requests"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(
+            response,
+            'href="' + self.url + '"',
+        )
