@@ -12,10 +12,21 @@ urlpatterns = [
         name="edit_food_listing",
     ),
     path(
+        "collection-confirmations/",
+        views.donor_collection_confirmations,
+        name="donor_collection_confirmations",
+    ),
+    path(
         "<int:pk>/delete/",
         views.delete_food_listing,
         name="delete_food_listing",
     ),
+
+path(
+    "my-requests/<int:request_id>/confirm-collection/",
+    views.confirm_food_collection,
+    name="confirm_food_collection",
+),
 
 path(
     "my-requests/",

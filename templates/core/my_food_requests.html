@@ -61,6 +61,42 @@
                         {% endif %}
                     </p>
 
+{% if food_request.collected_at %}
+
+    <p class="collection-confirmed">
+        ✓ Collection confirmed
+    </p>
+
+    <p>
+        <strong>Collected on:</strong>
+        {{ food_request.collected_at|date:"j M Y, H:i" }}
+    </p>
+
+{% elif food_request.status == "accepted" %}
+
+    {% if food_request.food_listing.collection_deadline > now %}
+
+        <form method="post"
+              action="{% url 'confirm_food_collection' food_request.id %}">
+
+            {% csrf_token %}
+
+            <button type="submit" class="btn-primary">
+                Confirm Collection
+            </button>
+
+        </form>
+
+    {% else %}
+
+        <p class="collection-expired">
+            Collection deadline has expired.
+        </p>
+
+    {% endif %}
+
+{% endif %}
+
                 </div>
 
             {% endfor %}
