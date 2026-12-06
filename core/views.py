@@ -41,13 +41,6 @@ def food_listings(request):
         {"listings": listings},
     )
 
-    return render(
-        request,
-        "core/food_listings.html",
-        {"listings": listings},
-    )
-
-
 @login_required
 def create_food_listing(request):
     # Only authenticated Donors can create listings.
