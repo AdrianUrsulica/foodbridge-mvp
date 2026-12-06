@@ -79,6 +79,12 @@ class FoodListing(models.Model):
 
 class FoodRequest(models.Model):
 
+    collected_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        default=None,
+    )
+
     class Status(models.TextChoices):
         PENDING = "pending", "Pending"
         ACCEPTED = "accepted", "Accepted"
