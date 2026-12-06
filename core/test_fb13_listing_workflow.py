@@ -1,4 +1,4 @@
-"""FB-13 Sprint 2 acceptance tests.
+﻿"""FB-13 Sprint 2 acceptance tests.
 
 These tests check the surplus food listing features from FB-8 to FB-12
 working together, end to end, the way a Donor and a Recipient would use them.
@@ -98,8 +98,23 @@ class SprintTwoListingWorkflowTests(TestCase):
         self.client.post(reverse("delete_food_listing", args=[listing.pk]))
 
         # It is gone for the Recipient and from the database
-        self.assertNotContains(self.listings_page_as_recipient(), "Brown Bread")
-        self.assertFalse(FoodListing.objects.filter(pk=listing.pk).exists())
+
+        response = self.listings_page_as_recipient()
+
+        self.assertNotContains(
+            response,
+            '<h2>Brown Bread</h2>',
+            html=True,
+        )
+
+        self.assertContains(
+            response,
+            "No food listings are available right now.",
+        )
+
+        self.assertFalse(
+            FoodListing.objects.filter(pk=listing.pk).exists()
+        )
 
     # Several Donors: each sees and manages only their own listings
 
