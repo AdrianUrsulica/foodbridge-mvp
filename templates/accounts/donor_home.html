@@ -13,18 +13,15 @@
         <p>
             You are signed in with a Donor account.
         </p>
-        
-<p>
-    <a href="{% url 'create_food_listing' %}"
-       class="btn-primary">
-        Create Food Listing
-    </a>
-</p>
-<p>
-    <a href="{% url 'my_food_listings' %}">
-        My Food Listings (edit or delete)
-    </a>
-</p>
+
+        <div class="donor-actions">
+            <a href="{% url 'create_food_listing' %}" class="btn-primary">
+                Create Food Listing
+            </a>
+            <a href="{% url 'my_food_listings' %}" class="btn-secondary">
+                My Food Listings
+            </a>
+        </div>
 
     </div>
 </div>

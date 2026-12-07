@@ -325,3 +325,35 @@ body {
     color: #0d47a1;
     border: 1px solid #90caf9;
 }
+
+
+/* Donor home: Create and My Food Listings as two separate buttons */
+
+.donor-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 24px;
+}
+
+.donor-actions a {
+    display: block;
+    box-sizing: border-box;
+    text-align: center;
+    text-decoration: none;
+}
+
+.btn-secondary {
+    width: 100%;
+    padding: 12px;
+    background-color: white;
+    color: #218451;
+    border: 1px solid #218451;
+    border-radius: 7px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.btn-secondary:hover {
+    background-color: #e7f5ec;
+}
