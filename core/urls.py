@@ -16,5 +16,11 @@ urlpatterns = [
         views.delete_food_listing,
         name="delete_food_listing",
     ),
+
+path(
+    "<int:listing_id>/request/",
+    views.request_food_listing,
+    name="request_food_listing",
+),
 ]
 
