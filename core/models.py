@@ -11,6 +11,7 @@ class FoodListing(models.Model):
     class Status(models.TextChoices):
         AVAILABLE = "available", "Available"
         UNAVAILABLE = "unavailable", "Unavailable"
+        COMPLETED = "completed", "Completed"
 
     donor = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -47,7 +48,10 @@ class FoodListing(models.Model):
     updated_at = models.DateTimeField(
         auto_now=True
     )
-
+    completed_at = models.DateTimeField(
+        null=True,
+        blank=True,
+    )
 
     def clean(self):
         super().clean()

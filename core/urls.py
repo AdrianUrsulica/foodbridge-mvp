@@ -17,6 +17,11 @@ urlpatterns = [
         name="donor_collection_confirmations",
     ),
     path(
+        "<int:pk>/complete/",
+        views.complete_donation,
+        name="complete_donation",
+    ),
+    path(
         "<int:pk>/delete/",
         views.delete_food_listing,
         name="delete_food_listing",

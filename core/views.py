@@ -356,3 +356,56 @@ def donor_collection_confirmations(request):
             "confirmed_requests": confirmed_requests,
         },
     )
+
+
+@login_required
+def complete_donation(request, pk):
+    # Completing a donation must be done with POST.
+    if request.method != "POST":
+        return HttpResponseNotAllowed(["POST"])
+
+    # Only Donors can complete donations.
+    if request.user.role != User.Role.DONOR:
+        raise PermissionDenied(
+            "Only Donors can complete donations."
+        )
+
+    # Donors can only complete their own listings.
+    listing = get_object_or_404(
+        FoodListing,
+        pk=pk,
+        donor=request.user,
+    )
+
+    # A donation can only be completed once.
+    if listing.status == FoodListing.Status.COMPLETED:
+        messages.error(
+            request,
+            "This donation is already completed."
+        )
+        return redirect("my_food_listings")
+
+    # The accepted request must have a confirmed collection.
+    has_confirmed_collection = listing.requests.filter(
+        status=FoodRequest.Status.ACCEPTED,
+        collected_at__isnull=False,
+    ).exists()
+
+    if not has_confirmed_collection:
+        messages.error(
+            request,
+            "This donation has no confirmed collection yet."
+        )
+        return redirect("my_food_listings")
+
+    listing.status = FoodListing.Status.COMPLETED
+    listing.completed_at = timezone.now()
+    listing.save(
+        update_fields=["status", "completed_at", "updated_at"]
+    )
+
+    messages.success(
+        request,
+        "Donation marked as completed."
+    )
+    return redirect("my_food_listings")
