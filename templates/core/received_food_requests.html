@@ -35,6 +35,28 @@
                         {{ food_request.get_status_display }}
                     </p>
 
+                    {% if food_request.status == "pending" %}
+                        <div class="request-actions">
+
+                            <form method="post"
+                                  action="{% url 'accept_food_request' food_request.pk %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-primary">
+                                    Accept
+                                </button>
+                            </form>
+
+                            <form method="post"
+                                  action="{% url 'reject_food_request' food_request.pk %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-secondary">
+                                    Reject
+                                </button>
+                            </form>
+
+                        </div>
+                    {% endif %}
+
                 </div>
 
             {% endfor %}
