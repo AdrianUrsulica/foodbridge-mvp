@@ -253,3 +253,95 @@ def received_food_requests(request):
         "core/received_food_requests.html",
         {"food_requests": food_requests},
     )
+
+@login_required
+def accept_food_request(request, pk):
+    # Only POST requests are allowed.
+    if request.method != "POST":
+        return HttpResponseNotAllowed(["POST"])
+
+    # Only Donors can accept food requests.
+    if request.user.role != User.Role.DONOR:
+        raise PermissionDenied(
+            "Only Donors can accept food requests."
+        )
+
+    # Find the request and verify listing ownership.
+    food_request = get_object_or_404(
+        FoodRequest,
+        pk=pk,
+        food_listing__donor=request.user,
+    )
+
+    listing = food_request.food_listing
+
+    # Only pending requests can be accepted.
+    if food_request.status != FoodRequest.Status.PENDING:
+        raise PermissionDenied(
+            "Only pending food requests can be accepted."
+        )
+
+    # Expired or unavailable listings cannot be accepted.
+    if (
+        listing.status != FoodListing.Status.AVAILABLE
+        or listing.collection_deadline <= timezone.now()
+    ):
+        raise PermissionDenied(
+            "This food listing is no longer available."
+        )
+
+    # Accept the selected request.
+    food_request.status = FoodRequest.Status.ACCEPTED
+    food_request.save(update_fields=["status", "updated_at"])
+
+    # Make the listing unavailable for further requests.
+    listing.status = FoodListing.Status.UNAVAILABLE
+    listing.save(update_fields=["status", "updated_at"])
+
+    # Reject other pending requests for this listing.
+    FoodRequest.objects.filter(
+        food_listing=listing,
+        status=FoodRequest.Status.PENDING,
+    ).exclude(pk=food_request.pk).update(
+        status=FoodRequest.Status.REJECTED
+    )
+
+    messages.success(
+        request,
+        "Food request accepted successfully."
+    )
+
+    return redirect("received_food_requests")
+
+@login_required
+def reject_food_request(request, pk):
+    if request.method != "POST":
+        return HttpResponseNotAllowed(["POST"])
+
+    if request.user.role != User.Role.DONOR:
+        raise PermissionDenied(
+            "Only Donors can reject food requests."
+        )
+
+    food_request = get_object_or_404(
+        FoodRequest,
+        pk=pk,
+        food_listing__donor=request.user,
+    )
+
+    if food_request.status != FoodRequest.Status.PENDING:
+        messages.error(
+            request,
+            "Only pending requests can be rejected."
+        )
+        return redirect("received_food_requests")
+
+    food_request.status = FoodRequest.Status.REJECTED
+    food_request.save(update_fields=["status", "updated_at"])
+
+    messages.success(
+        request,
+        "Food request rejected successfully."
+    )
+
+    return redirect("received_food_requests")
