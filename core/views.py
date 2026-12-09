@@ -12,6 +12,11 @@ from .models import FoodListing, FoodRequest
 
 @login_required
 def food_listings(request):
+    FoodListing.objects.filter(
+        status=FoodListing.Status.AVAILABLE,
+        collection_deadline__lte=timezone.now(),
+    ).update(status=FoodListing.Status.EXPIRED)
+
     listings = FoodListing.objects.filter(
         status=FoodListing.Status.AVAILABLE,
         collection_deadline__gt=timezone.now(),
@@ -91,6 +96,12 @@ def get_own_listing(request, pk):
 @login_required
 def my_food_listings(request):
     # Only Donors have their own listings to manage.
+    FoodListing.objects.filter(
+        donor=request.user,
+        status=FoodListing.Status.AVAILABLE,
+        collection_deadline__lte=timezone.now(),
+    ).update(status=FoodListing.Status.EXPIRED)
+
     if request.user.role != User.Role.DONOR:
         raise PermissionDenied(
             "Only Donors can manage food listings."
@@ -107,15 +118,31 @@ def my_food_listings(request):
     )
 
 
+
 @login_required
 def edit_food_listing(request, pk):
     listing = get_own_listing(request, pk)
     original_title = listing.title
 
+    # Do not reactivate listings that are unavailable
+    # because they may be reserved or collected.
+    if listing.status == FoodListing.Status.UNAVAILABLE:
+        raise PermissionDenied(
+            "Unavailable food listings cannot be edited."
+        )
+
     if request.method == "POST":
         form = FoodListingForm(request.POST, instance=listing)
 
         if form.is_valid():
+            # Reactivate an expired listing only after
+            # the new deadline has passed validation.
+            if (
+                listing.status == FoodListing.Status.EXPIRED
+                or listing.collection_deadline <= timezone.now()
+            ):
+                listing.status = FoodListing.Status.AVAILABLE
+
             form.save()
 
             messages.success(
