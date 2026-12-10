@@ -39,5 +39,22 @@ path(
     views.request_food_listing,
     name="request_food_listing",
 ),
+    path(
+        "received-requests/",
+        views.received_food_requests,
+        name="received_food_requests",
+    ),
+
+path(
+    "requests/<int:pk>/accept/",
+    views.accept_food_request,
+    name="accept_food_request",
+),
+
+path(
+    "requests/<int:pk>/reject/",
+    views.reject_food_request,
+    name="reject_food_request",
+),
 ]
 

@@ -287,6 +287,7 @@ body {
     color: #b42318;
 }
 
+
 /* FB-14: Already requested food listing */
 
 .btn-requested {
@@ -302,6 +303,7 @@ body {
     cursor: not-allowed;
     opacity: 0.9;
 }
+
 
 /* FB-17: My Food Requests */
 
@@ -340,4 +342,97 @@ body {
     margin-top: 12px;
     color: #b45309;
     font-weight: 600;
+}
+
+/* FB-29: Django success and validation messages */
+
+.messages-container {
+    margin: 20px auto;
+    max-width: 900px;
+}
+
+.alert {
+    padding: 14px 18px;
+    margin-bottom: 16px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.alert-success {
+    background-color: #e8f5e9;
+    color: #256029;
+    border: 1px solid #a5d6a7;
+}
+
+.alert-error {
+    background-color: #fdecea;
+    color: #b71c1c;
+    border: 1px solid #ef9a9a;
+}
+
+.alert-warning {
+    background-color: #fff8e1;
+    color: #8d6e00;
+    border: 1px solid #ffe082;
+}
+
+.alert-info {
+    background-color: #e3f2fd;
+    color: #0d47a1;
+    border: 1px solid #90caf9;
+}
+
+/* FB-19: Food Collection Confirmation */
+
+.collection-confirmed {
+    margin-top: 12px;
+    color: #2e7d32;
+    font-weight: 600;
+}
+
+.collection-expired {
+    margin-top: 12px;
+    color: #b45309;
+    font-weight: 600;
+
+/* FB-29: Django success and validation messages */
+
+.messages-container {
+    margin: 20px auto;
+    max-width: 900px;
+}
+
+.alert {
+    padding: 14px 18px;
+    margin-bottom: 16px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.alert-success {
+    background-color: #e8f5e9;
+    color: #256029;
+    border: 1px solid #a5d6a7;
+}
+
+.alert-error {
+    background-color: #fdecea;
+    color: #b71c1c;
+    border: 1px solid #ef9a9a;
+}
+
+.alert-warning {
+    background-color: #fff8e1;
+    color: #8d6e00;
+    border: 1px solid #ffe082;
+}
+
+.alert-info {
+    background-color: #e3f2fd;
+    color: #0d47a1;
+    border: 1px solid #90caf9;
+}
+
 }
