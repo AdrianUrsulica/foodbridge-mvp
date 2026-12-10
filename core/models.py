@@ -11,6 +11,7 @@ class FoodListing(models.Model):
     class Status(models.TextChoices):
         AVAILABLE = "available", "Available"
         UNAVAILABLE = "unavailable", "Unavailable"
+        EXPIRED = "expired", "Expired"
 
     donor = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -78,6 +79,12 @@ class FoodListing(models.Model):
 
 
 class FoodRequest(models.Model):
+
+    collected_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        default=None,
+    )
 
     class Status(models.TextChoices):
         PENDING = "pending", "Pending"
