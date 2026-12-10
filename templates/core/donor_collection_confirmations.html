@@ -47,6 +47,17 @@
                         {{ food_request.collected_at|date:"j M Y, H:i" }}
                     </p>
 
+                    {% if food_request.food_listing.status == "completed" %}
+                        <p><strong>Donation:</strong> Completed</p>
+                    {% else %}
+                        <form method="post" action="{% url 'complete_donation' food_request.food_listing.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-primary">
+                                Mark as Completed
+                            </button>
+                        </form>
+                    {% endif %}
+
                 </div>
 
             {% endfor %}
