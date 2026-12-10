@@ -88,3 +88,22 @@ class RoleAccessTests(TestCase):
         self.client.login(username="recipient", password="StrongPass123!")
         response = self.client.get(reverse("donor_home"))
         self.assertRedirects(response, reverse("recipient_home"))
+
+class DonorDashboardTests(TestCase):
+    def setUp(self):
+        self.donor = User.objects.create_user(
+            username="dash_donor",
+            email="dash_donor@example.com",
+            role="DONOR",
+            password="StrongPass123!",
+        )
+        self.client.force_login(self.donor)
+
+    def test_dashboard_has_no_coming_soon_placeholder(self):
+        response = self.client.get(reverse("donor_home"))
+        self.assertNotContains(response, "coming soon")
+
+    def test_dashboard_links_to_listing_features(self):
+        response = self.client.get(reverse("donor_home"))
+        self.assertContains(response, reverse("create_food_listing"))
+        self.assertContains(response, reverse("my_food_listings"))
