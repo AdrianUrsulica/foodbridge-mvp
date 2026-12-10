@@ -256,8 +256,6 @@ def request_food_listing(request, listing_id):
 
     return redirect("food_listings")
 
-
-
 @login_required
 def received_food_requests(request):
     # Only Donors can see requests made on their listings.
@@ -372,3 +370,123 @@ def reject_food_request(request, pk):
     )
 
     return redirect("received_food_requests")
+
+@login_required
+def my_food_requests(request):
+    # Only authenticated Recipients can access this page.
+    if request.user.role != "RECIPIENT":
+        raise PermissionDenied(
+            "Only Recipients can view their food requests."
+        )
+
+    # Retrieve only requests belonging to the logged-in Recipient.
+    food_requests = (
+        FoodRequest.objects.filter(
+            recipient=request.user
+        )
+        .select_related(
+            "food_listing",
+            "food_listing__donor",
+        )
+        .order_by("-created_at", "-id")
+    )
+
+    return render(
+        request,
+        "core/my_food_requests.html",
+        {
+            "food_requests": food_requests,
+            "now": timezone.now(),
+        },
+    )
+
+@login_required
+def confirm_food_collection(request, request_id):
+
+    # Only POST requests are allowed.
+    if request.method != "POST":
+        return HttpResponseNotAllowed(["POST"])
+
+    # Only Recipients can confirm collection.
+    if request.user.role != "RECIPIENT":
+        raise PermissionDenied(
+            "Only Recipients can confirm food collection."
+        )
+
+    with transaction.atomic():
+
+        food_request = get_object_or_404(
+            FoodRequest.objects.select_related(
+                "food_listing"
+            ).select_for_update(),
+            pk=request_id,
+            recipient=request.user,
+        )
+
+        # Only accepted requests can be confirmed.
+        if food_request.status != FoodRequest.Status.ACCEPTED:
+            messages.error(
+                request,
+                "Only accepted food requests can be confirmed as collected."
+            )
+            return redirect("my_food_requests")
+
+        # Prevent duplicate collection confirmations.
+        if food_request.collected_at is not None:
+            messages.error(
+                request,
+                "Collection has already been confirmed."
+            )
+            return redirect("my_food_requests")
+
+        # Collection must happen before the deadline.
+        if food_request.food_listing.collection_deadline <= timezone.now():
+            messages.error(
+                request,
+                "The collection deadline has expired."
+            )
+            return redirect("my_food_requests")
+
+        # Record collection confirmation timestamp.
+        food_request.collected_at = timezone.now()
+        food_request.save(
+            update_fields=["collected_at", "updated_at"]
+        )
+
+    messages.success(
+        request,
+        "Food collection confirmed successfully!"
+    )
+
+    return redirect("my_food_requests")
+
+@login_required
+def donor_collection_confirmations(request):
+
+    # Only Donors can view collection confirmations.
+    if request.user.role != User.Role.DONOR:
+        raise PermissionDenied(
+            "Only Donors can view collection confirmations."
+        )
+
+    # Show only confirmed collections for this Donor's listings.
+    confirmed_requests = (
+        FoodRequest.objects.filter(
+            food_listing__donor=request.user,
+            status=FoodRequest.Status.ACCEPTED,
+            collected_at__isnull=False,
+        )
+        .select_related(
+            "recipient",
+            "food_listing",
+        )
+        .order_by("-collected_at", "-id")
+    )
+
+    return render(
+        request,
+        "core/donor_collection_confirmations.html",
+        {
+            "confirmed_requests": confirmed_requests,
+        },
+    )

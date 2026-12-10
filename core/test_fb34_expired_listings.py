@@ -76,8 +76,8 @@ class ExpiredFoodListingsTests(TestCase):
         )
         self.assertContains(response, "Expired Vegetables")
 
-        
-    
+
+
     def test_expired_listing_can_be_reactivated_with_new_deadline(self):
         listing = self.make_listing(
             "Expired Milk",
@@ -192,4 +192,3 @@ class ExpiredFoodListingsTests(TestCase):
             response,
             "Collection deadline must be in the future.",
         )
-

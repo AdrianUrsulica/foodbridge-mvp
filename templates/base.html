@@ -43,6 +43,19 @@
             Food Listings
         </a>
 
+
+{% if user.role == "RECIPIENT" %}
+    <a href="{% url 'my_food_requests' %}">
+        My Requests
+    </a>
+{% endif %}
+
+{% if user.role == "DONOR" %}
+    <a href="{% url 'donor_collection_confirmations' %}">
+        Collections
+    </a>
+{% endif %}
+
         <form method="post" action="{% url 'logout' %}">
             {% csrf_token %}
             <button type="submit" class="btn-logout">
@@ -86,5 +99,3 @@
 
 </body>
 </html>
-
-   
