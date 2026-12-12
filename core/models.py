@@ -3,6 +3,7 @@ from django.core.validators import MinValueValidator
 from django.db import models
 from django.core.exceptions import ValidationError
 from django.utils import timezone
+from django.db.models import Q
 
 
 class FoodListing(models.Model):
@@ -10,6 +11,8 @@ class FoodListing(models.Model):
     class Status(models.TextChoices):
         AVAILABLE = "available", "Available"
         UNAVAILABLE = "unavailable", "Unavailable"
+        COMPLETED = "completed", "Completed"
+        EXPIRED = "expired", "Expired"
 
     donor = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -46,7 +49,10 @@ class FoodListing(models.Model):
     updated_at = models.DateTimeField(
         auto_now=True
     )
-
+    completed_at = models.DateTimeField(
+        null=True,
+        blank=True,
+    )
 
     def clean(self):
         super().clean()
@@ -71,3 +77,66 @@ class FoodListing(models.Model):
 
     def __str__(self):
         return self.title
+
+    def __str__(self):
+        return self.title
+
+
+class FoodRequest(models.Model):
+
+    collected_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        default=None,
+    )
+
+    class Status(models.TextChoices):
+        PENDING = "pending", "Pending"
+        ACCEPTED = "accepted", "Accepted"
+        REJECTED = "rejected", "Rejected"
+
+    recipient = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="food_requests",
+    )
+
+    food_listing = models.ForeignKey(
+        FoodListing,
+        on_delete=models.CASCADE,
+        related_name="requests",
+    )
+
+    status = models.CharField(
+        max_length=20,
+        choices=Status.choices,
+        default=Status.PENDING,
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+    )
+
+    updated_at = models.DateTimeField(
+        auto_now=True,
+    )
+
+    class Meta:
+        ordering = ["-created_at"]
+
+        constraints = [
+            models.UniqueConstraint(
+                fields=["recipient", "food_listing"],
+                condition=Q(
+                    status__in=["pending", "accepted"]
+                ),
+                name="unique_active_food_request",
+            ),
+        ]
+
+    def __str__(self):
+        return (
+            f"{self.recipient.username} - "
+            f"{self.food_listing.title} "
+            f"({self.get_status_display()})"
+        )

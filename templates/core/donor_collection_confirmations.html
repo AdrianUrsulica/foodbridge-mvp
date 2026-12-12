@@ -1,0 +1,77 @@
+
+{% extends "base.html" %}
+
+{% block title %}Collection Confirmations | FoodBridge{% endblock %}
+
+{% block content %}
+
+<section class="listings-page">
+
+    <h1>Collection Confirmations</h1>
+
+    <p>View food collections confirmed by Recipients.</p>
+
+    {% if confirmed_requests %}
+
+        <div class="listing-grid">
+
+            {% for food_request in confirmed_requests %}
+
+                <div class="listing-card">
+
+                    <h2>{{ food_request.food_listing.title }}</h2>
+
+                    <p>
+                        <strong>Recipient:</strong>
+                        {{ food_request.recipient.username }}
+                    </p>
+
+                    <p>
+                        <strong>Location:</strong>
+                        {{ food_request.food_listing.location }}
+                    </p>
+
+                    <p>
+                        <strong>Request status:</strong>
+                        <span class="request-status status-accepted">
+                            {{ food_request.get_status_display }}
+                        </span>
+                    </p>
+
+                    <p class="collection-confirmed">
+                        ✓ Collection confirmed
+                    </p>
+
+                    <p>
+                        <strong>Collected on:</strong>
+                        {{ food_request.collected_at|date:"j M Y, H:i" }}
+                    </p>
+
+                    {% if food_request.food_listing.status == "completed" %}
+                        <p><strong>Donation:</strong> Completed</p>
+                    {% else %}
+                        <form method="post" action="{% url 'complete_donation' food_request.food_listing.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-primary">
+                                Mark as Completed
+                            </button>
+                        </form>
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <p class="empty-message">
+            No confirmed food collections yet.
+        </p>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}
