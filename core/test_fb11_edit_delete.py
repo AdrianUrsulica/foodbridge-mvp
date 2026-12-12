@@ -198,3 +198,15 @@ class EditDeleteFoodListingTests(TestCase):
         self.client.force_login(self.donor)
         response = self.client.post(self.delete_url, follow=True)
         self.assertContains(response, "&quot;Fresh Bread&quot; was deleted.")
+
+    def test_donor_home_shows_my_listings_as_separate_button(self):
+        self.client.force_login(self.donor)
+        response = self.client.get(reverse("donor_home"))
+        self.assertContains(
+            response,
+            f'<a href="{self.mine_url}" class="btn-secondary">',
+        )
+        self.assertContains(
+            response,
+            f'<a href="{reverse("create_food_listing")}" class="btn-primary">',
+        )
