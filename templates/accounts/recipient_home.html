@@ -1,25 +1,83 @@
 
 {% extends "base.html" %}
 
-{% block title %}Recipient | FoodBridge{% endblock %}
+{% block title %}Recipient Dashboard | FoodBridge{% endblock %}
 
 {% block content %}
-
 <div class="auth-container">
-    <div class="auth-card">
+    <div class="auth-card donor-dashboard">
 
         <h1>Welcome, Recipient!</h1>
 
         <p>
             You are signed in with a Recipient account.
+            Here is an overview of your food requests and collections.
         </p>
 
-        <p>
-            Food search and reservation features
-            are coming soon.
-        </p>
+        <!-- FB-22: Recipient Dashboard Statistics -->
+        <div class="dashboard-stats">
+
+            <div class="dashboard-stat-card">
+                <h2>{{ submitted_requests_count }}</h2>
+                <p>Submitted Requests</p>
+            </div>
+
+            <div class="dashboard-stat-card">
+                <h2>{{ accepted_requests_count }}</h2>
+                <p>Accepted Requests</p>
+            </div>
+
+            <div class="dashboard-stat-card">
+                <h2>{{ completed_collections_count }}</h2>
+                <p>Completed Collections</p>
+            </div>
+
+        </div>
+
+        <!-- Upcoming Collections -->
+        <div class="dashboard-upcoming">
+            <h2>Upcoming Collections</h2>
+
+            {% if upcoming_collections %}
+                <div class="upcoming-list">
+                    {% for collection in upcoming_collections %}
+                        <div class="upcoming-item">
+                            <h3>{{ collection.food_listing.title }}</h3>
+
+                            <p>
+                                <strong>Location:</strong>
+                                {{ collection.food_listing.location }}
+                            </p>
+
+                            <p>
+                                <strong>Collection deadline:</strong>
+                                {{ collection.food_listing.collection_deadline|date:"d M Y, H:i" }}
+                            </p>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="dashboard-empty">
+                    No upcoming collections at the moment.
+                </p>
+            {% endif %}
+        </div>
+
+        <!-- Dashboard Navigation -->
+        <div class="donor-actions">
+
+            <a href="{% url 'food_listings' %}"
+               class="btn-primary">
+                Browse Food Listings
+            </a>
+
+            <a href="{% url 'my_food_requests' %}"
+            class="btn-secondary">
+                My Requests
+            </a>
+
+        </div>
 
     </div>
 </div>
-
 {% endblock %}
