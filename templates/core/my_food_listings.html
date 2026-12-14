@@ -8,10 +8,7 @@
 
     <h1>My Food Listings</h1>
 
-    {% for message in messages %}
-        <p class="flash-message">{{ message }}</p>
-    {% endfor %}
-
+  
     <p>
         <a href="{% url 'create_food_listing' %}" class="btn-primary btn-inline">
             Create Food Listing
