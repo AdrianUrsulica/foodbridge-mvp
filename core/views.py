@@ -543,3 +543,43 @@ def complete_donation(request, pk):
         "Donation marked as completed."
     )
     return redirect("my_food_listings")
+
+
+@login_required
+def donation_history(request):
+    """Display completed donations for the logged-in user."""
+
+    if request.user.role == User.Role.DONOR:
+        donations = (
+            FoodRequest.objects.filter(
+                food_listing__donor=request.user,
+                food_listing__status=FoodListing.Status.COMPLETED,
+                status=FoodRequest.Status.ACCEPTED,
+                collected_at__isnull=False,
+            )
+            .select_related("food_listing", "recipient")
+            .order_by("-food_listing__completed_at", "-id")
+        )
+
+    elif request.user.role == User.Role.RECIPIENT:
+        donations = (
+            FoodRequest.objects.filter(
+                recipient=request.user,
+                food_listing__status=FoodListing.Status.COMPLETED,
+                status=FoodRequest.Status.ACCEPTED,
+                collected_at__isnull=False,
+            )
+            .select_related("food_listing", "food_listing__donor")
+            .order_by("-food_listing__completed_at", "-id")
+        )
+
+    else:
+        raise PermissionDenied(
+            "Only Donors and Recipients can view donation history."
+        )
+
+    return render(
+        request,
+        "core/donation_history.html",
+        {"donations": donations},
+    )
