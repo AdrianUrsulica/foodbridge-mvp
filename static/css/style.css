@@ -532,3 +532,110 @@ body {
         max-width: 100%;
     }
 }
+
+
+/* FB-22: Dashboard Improvements */
+.donor-dashboard {
+    width: 100%;
+    max-width: 850px;
+    box-sizing: border-box;
+}
+
+.dashboard-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin: 28px 0;
+}
+
+.dashboard-stat-card {
+    background-color: #f3f8f5;
+    border: 1px solid #d6e8dc;
+    border-radius: 10px;
+    padding: 22px 12px;
+    text-align: center;
+    min-width: 0;
+}
+
+.dashboard-stat-card h2 {
+    color: #218451;
+    font-size: 32px;
+    margin: 0 0 10px;
+}
+
+.dashboard-stat-card p {
+    color: #52645a;
+    font-size: 14px;
+    font-weight: 600;
+    margin: 0;
+}
+
+@media (max-width: 600px) {
+    .dashboard-stats {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .dashboard-stat-card {
+        padding: 18px 12px;
+    }
+}
+
+
+/* FB-22: Upcoming Collections */
+
+.dashboard-upcoming {
+    margin-top: 30px;
+    text-align: left;
+}
+
+.dashboard-upcoming h2 {
+    color: #218451;
+    font-size: 22px;
+    margin-bottom: 18px;
+}
+
+.upcoming-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.upcoming-item {
+    background-color: #f3f8f5;
+    border: 1px solid #d6e8dc;
+    border-radius: 10px;
+    padding: 18px 20px;
+}
+
+.upcoming-item h3 {
+    color: #218451;
+    font-size: 18px;
+    margin: 0 0 12px;
+}
+
+.upcoming-item p {
+    color: #52645a;
+    margin: 6px 0;
+    line-height: 1.5;
+}
+
+.dashboard-empty {
+    padding: 22px;
+    text-align: center;
+    background-color: #f8faf9;
+    border: 1px dashed #cbd5ce;
+    border-radius: 8px;
+    color: #666;
+}
+
+@media (max-width: 600px) {
+    .upcoming-item {
+        padding: 15px;
+    }
+
+    .dashboard-upcoming h2 {
+        font-size: 20px;
+    }
+}
+
