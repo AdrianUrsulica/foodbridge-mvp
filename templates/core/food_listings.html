@@ -13,6 +13,16 @@
 
         <div class="listing-grid">
 
+    <form method="get" class="search-form">
+        <input type="text" name="q" value="{{ search }}"
+               placeholder="Search by title">
+        <input type="text" name="category" value="{{ category }}"
+               placeholder="Category">
+        <input type="text" name="location" value="{{ location }}"
+               placeholder="Location">
+        <button type="submit" class="btn-primary">Search</button>
+        <a href="{% url 'food_listings' %}">Clear</a>
+    </form>
             {% for listing in listings %}
 
                 <div class="listing-card">
@@ -65,9 +75,15 @@
 
     {% else %}
 
-        <p class="empty-message">
-            No food listings are available right now.
-        </p>
+              {% if is_searching %}
+            <p class="empty-message">
+                No food listings match your search.
+            </p>
+        {% else %}
+            <p class="empty-message">
+                No food listings are available right now.
+            </p>
+        {% endif %}  
 
     {% endif %}
 
