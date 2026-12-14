@@ -144,13 +144,17 @@ def edit_food_listing(request, pk):
     listing = get_own_listing(request, pk)
     original_title = listing.title
 
-    # Do not reactivate listings that are unavailable
-    # because they may be reserved or collected.
-    if listing.status == FoodListing.Status.UNAVAILABLE:
+    
+    # Do not allow unavailable or completed listings to be edited.
+    if listing.status in (
+        FoodListing.Status.UNAVAILABLE,
+        FoodListing.Status.COMPLETED,
+    ):
         raise PermissionDenied(
-            "Unavailable food listings cannot be edited."
+            "Unavailable or completed food listings cannot be edited."
         )
 
+   
     if request.method == "POST":
         form = FoodListingForm(request.POST, instance=listing)
 
@@ -185,6 +189,14 @@ def edit_food_listing(request, pk):
 @login_required
 def delete_food_listing(request, pk):
     listing = get_own_listing(request, pk)
+
+
+    # Prevent completed donations from being deleted.
+    if listing.status == FoodListing.Status.COMPLETED:
+        raise PermissionDenied(
+            "Completed donations cannot be deleted."
+        )
+
 
     # A GET request only shows the confirmation page.
     # The listing is deleted only after the Donor confirms (POST).

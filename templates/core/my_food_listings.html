@@ -27,10 +27,14 @@
             <p><strong>Collect by:</strong> {{ listing.collection_deadline|date:"j M Y, H:i" }}</p>
             <p><strong>Status:</strong> {{ listing.get_status_display }}</p>
 
+           
+        {% if listing.status != "completed" %}
             <div class="listing-actions">
                 <a href="{% url 'edit_food_listing' listing.pk %}">Edit</a>
                 <a href="{% url 'delete_food_listing' listing.pk %}" class="link-danger">Delete</a>
             </div>
+        {% endif %}
+
         </div>
         {% endfor %}
     </div>
