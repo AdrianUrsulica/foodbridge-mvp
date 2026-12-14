@@ -22,6 +22,20 @@ def food_listings(request):
         collection_deadline__gt=timezone.now(),
     ).order_by("collection_deadline")
 
+        # FB-32: search by title and filter by category and location.
+    search = request.GET.get("q", "").strip()
+    category = request.GET.get("category", "").strip()
+    location = request.GET.get("location", "").strip()
+
+    if search:
+        listings = listings.filter(title__icontains=search)
+    if category:
+        listings = listings.filter(category__icontains=category)
+    if location:
+        listings = listings.filter(location__icontains=location)
+
+    is_searching = bool(search or category or location)
+
     requested_listing_ids = set()
 
     if request.user.role == "RECIPIENT":
@@ -43,7 +57,13 @@ def food_listings(request):
     return render(
         request,
         "core/food_listings.html",
-        {"listings": listings},
+        {
+            "listings": listings,
+            "search": search,
+            "category": category,
+            "location": location,
+            "is_searching": is_searching,
+        },
     )
 
 @login_required
