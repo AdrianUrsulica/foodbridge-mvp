@@ -1,0 +1,32 @@
+{% extends "admin/change_list.html" %}
+
+{% block object-tools %}
+    {{ block.super }}
+
+    {# FB-35: basic donation report #}
+    {% if donation_stats %}
+    <div class="module" id="donation-report" style="margin-bottom: 20px;">
+        <h2>Donation report</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Total listings</th>
+                    <th>Available</th>
+                    <th>Reserved</th>
+                    <th>Collected</th>
+                    <th>Expired</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>{{ donation_stats.total }}</td>
+                    <td>{{ donation_stats.available }}</td>
+                    <td>{{ donation_stats.reserved }}</td>
+                    <td>{{ donation_stats.collected }}</td>
+                    <td>{{ donation_stats.expired }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+{% endblock %}
