@@ -171,3 +171,90 @@ class AdminOversightTests(TestCase):
         response = self.client.get(reverse("admin:core_foodlisting_changelist"))
         self.assertContains(response, "Donation report")
         self.assertEqual(response.context["donation_stats"]["total"], 4)
+
+
+class AdminProtectsHistoryTests(TestCase):
+    """Admins can monitor completed donations but not change them (FB-38)."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.admin_user = User.objects.create_superuser(
+            username="fb35_admin2",
+            email="fb35_admin2@example.com",
+            password="TestPassword123!",
+        )
+        cls.donor = User.objects.create_user(
+            username="fb35_donor2",
+            email="fb35_donor2@example.com",
+            password="TestPassword123!",
+            role=User.Role.DONOR,
+        )
+        cls.recipient = User.objects.create_user(
+            username="fb35_recipient2",
+            email="fb35_recipient2@example.com",
+            password="TestPassword123!",
+            role=User.Role.RECIPIENT,
+        )
+
+    def setUp(self):
+        deadline = timezone.now() + timedelta(days=2)
+        self.completed = FoodListing.objects.create(
+            donor=self.donor, title="FB35 Done", category="Bakery",
+            quantity=2, location="Harrow, London",
+            collection_deadline=deadline,
+            status=FoodListing.Status.COMPLETED,
+        )
+        self.active = FoodListing.objects.create(
+            donor=self.donor, title="FB35 Active", category="Bakery",
+            quantity=2, location="Harrow, London",
+            collection_deadline=deadline,
+        )
+        self.food_request = FoodRequest.objects.create(
+            recipient=self.recipient, food_listing=self.completed,
+            status=FoodRequest.Status.ACCEPTED,
+            collected_at=timezone.now(),
+        )
+        self.client.force_login(self.admin_user)
+
+    def test_admin_cannot_edit_completed_donation(self):
+        url = reverse("admin:core_foodlisting_change", args=[self.completed.pk])
+        self.assertEqual(self.client.get(url).status_code, 200)  # view only
+        response = self.client.post(url, {"title": "Changed"})
+        self.assertEqual(response.status_code, 403)
+        self.completed.refresh_from_db()
+        self.assertEqual(self.completed.title, "FB35 Done")
+
+    def test_admin_cannot_delete_completed_donation(self):
+        url = reverse("admin:core_foodlisting_delete", args=[self.completed.pk])
+        self.assertEqual(self.client.get(url).status_code, 403)
+        self.client.post(url, {"post": "yes"})
+        self.assertTrue(FoodListing.objects.filter(pk=self.completed.pk).exists())
+
+    def test_admin_can_still_delete_active_listing(self):
+        url = reverse("admin:core_foodlisting_delete", args=[self.active.pk])
+        self.assertEqual(self.client.get(url).status_code, 200)
+
+    def test_bulk_delete_is_not_available(self):
+        self.client.post(
+            reverse("admin:core_foodlisting_changelist"),
+            {
+                "action": "delete_selected",
+                "_selected_action": [self.completed.pk],
+                "post": "yes",
+            },
+        )
+        self.assertTrue(FoodListing.objects.filter(pk=self.completed.pk).exists())
+
+    def test_food_requests_are_view_only(self):
+        change_url = reverse(
+            "admin:core_foodrequest_change", args=[self.food_request.pk]
+        )
+        delete_url = reverse(
+            "admin:core_foodrequest_delete", args=[self.food_request.pk]
+        )
+        self.assertEqual(self.client.get(change_url).status_code, 200)
+        self.assertEqual(self.client.post(change_url, {}).status_code, 403)
+        self.assertEqual(self.client.get(delete_url).status_code, 403)
+        self.assertTrue(
+            FoodRequest.objects.filter(pk=self.food_request.pk).exists()
+        )
