@@ -648,3 +648,81 @@ body {
     font-weight: 600;
     display: inline-block;
 }
+
+
+/* Food Listings - Search and Filter UI Improvements */
+
+.listings-page .search-form {
+    background-color: #ffffff;
+    border: 1px solid #dce8df;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 28px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+}
+
+.search-form .search-fields {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.search-form .search-field label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #25352b;
+}
+
+.search-form .search-field input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #cbd5ce;
+    border-radius: 7px;
+    background-color: #ffffff;
+    font-family: inherit;
+    font-size: 15px;
+    color: #25352b;
+}
+
+.search-form .search-field input:focus {
+    outline: 2px solid #218451;
+    outline-offset: 1px;
+}
+
+.search-form .search-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.search-form .search-actions .btn-primary,
+.search-form .search-actions .btn-secondary {
+    width: auto;
+    min-width: 120px;
+    padding: 12px 24px;
+    text-align: center;
+    text-decoration: none;
+    font-family: inherit;
+    font-size: 15px;
+}
+
+/* Responsive search form */
+
+@media (max-width: 768px) {
+    .search-form .search-fields {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .listings-page .search-form {
+        padding: 18px;
+    }
+
+    .search-form .search-actions .btn-primary,
+    .search-form .search-actions .btn-secondary {
+        flex: 1;
+        min-width: 0;
+    }
+}

@@ -9,20 +9,57 @@
 
     <h1>Available Food</h1>
 
+    <!-- Food listing search and filters -->
+    <form method="get" class="search-form">
+
+        <div class="search-fields">
+
+            <div class="search-field">
+                <label for="search-title">Food title</label>
+                <input type="text"
+                       id="search-title"
+                       name="q"
+                       value="{{ search }}"
+                       placeholder="Search by title">
+            </div>
+
+            <div class="search-field">
+                <label for="search-category">Category</label>
+                <input type="text"
+                       id="search-category"
+                       name="category"
+                       value="{{ category }}"
+                       placeholder="Search by category">
+            </div>
+
+            <div class="search-field">
+                <label for="search-location">Location</label>
+                <input type="text"
+                       id="search-location"
+                       name="location"
+                       value="{{ location }}"
+                       placeholder="Search by location">
+            </div>
+
+        </div>
+
+        <div class="search-actions">
+            <button type="submit" class="btn-primary">
+                Search
+            </button>
+
+            <a href="{% url 'food_listings' %}"
+               class="btn-secondary">
+                Clear
+            </a>
+        </div>
+
+    </form>
+
     {% if listings %}
 
         <div class="listing-grid">
 
-    <form method="get" class="search-form">
-        <input type="text" name="q" value="{{ search }}"
-               placeholder="Search by title">
-        <input type="text" name="category" value="{{ category }}"
-               placeholder="Category">
-        <input type="text" name="location" value="{{ location }}"
-               placeholder="Location">
-        <button type="submit" class="btn-primary">Search</button>
-        <a href="{% url 'food_listings' %}">Clear</a>
-    </form>
             {% for listing in listings %}
 
                 <div class="listing-card">
@@ -75,15 +112,19 @@
 
     {% else %}
 
-              {% if is_searching %}
+        {% if is_searching %}
+
             <p class="empty-message">
                 No food listings match your search.
             </p>
+
         {% else %}
+
             <p class="empty-message">
                 No food listings are available right now.
             </p>
-        {% endif %}  
+
+        {% endif %}
 
     {% endif %}
 
