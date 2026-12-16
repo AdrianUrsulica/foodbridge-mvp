@@ -319,3 +319,42 @@ class FB33CancelFoodRequestTests(TestCase):
             response,
             "Cancel Request",
         )
+
+    def test_cannot_cancel_completed_donation_without_collected_at(self):
+        self.food_request.status = FoodRequest.Status.ACCEPTED
+        self.food_request.collected_at = None
+        self.food_request.save()
+
+        self.listing.status = FoodListing.Status.COMPLETED
+        self.listing.completed_at = timezone.now()
+        self.listing.save()
+
+        self.client.force_login(self.recipient)
+
+        response = self.client.post(self.url)
+
+        self.assertRedirects(
+            response,
+            reverse("my_food_requests"),
+        )
+
+        self.food_request.refresh_from_db()
+        self.listing.refresh_from_db()
+
+        self.assertEqual(
+            self.food_request.status,
+            FoodRequest.Status.ACCEPTED,
+        )
+
+        self.assertIsNone(
+            self.food_request.collected_at,
+        )
+
+        self.assertEqual(
+            self.listing.status,
+            FoodListing.Status.COMPLETED,
+        )
+
+        self.assertIsNotNone(
+            self.listing.completed_at,
+        )

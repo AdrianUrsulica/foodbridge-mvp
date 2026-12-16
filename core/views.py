@@ -659,6 +659,18 @@ def cancel_food_request(request, request_id):
             )
             return redirect("my_food_requests")
 
+        # FB-38: Protect completed donations from cancellation,
+        # even when the collection timestamp is missing.
+        if (
+            listing.status == FoodListing.Status.COMPLETED
+            or listing.completed_at is not None
+        ):
+            messages.error(
+                request,
+                "Requests associated with completed donations cannot be cancelled."
+            )
+            return redirect("my_food_requests")
+
         was_accepted = (
             food_request.status == FoodRequest.Status.ACCEPTED
         )

@@ -13,7 +13,6 @@ class FoodListing(models.Model):
         UNAVAILABLE = "unavailable", "Unavailable"
         COMPLETED = "completed", "Completed"
         EXPIRED = "expired", "Expired"
-        CANCELLED = "cancelled", "Cancelled"
 
     donor = models.ForeignKey(
         settings.AUTH_USER_MODEL,
