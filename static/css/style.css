@@ -639,3 +639,12 @@ body {
     }
 }
 
+/* FB-33: Cancelled food request status */
+.status-cancelled {
+    background-color: #f3f4f6;
+    color: #4b5563;
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-weight: 600;
+    display: inline-block;
+}
