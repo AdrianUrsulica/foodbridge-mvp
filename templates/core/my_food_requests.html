@@ -41,6 +41,7 @@
                         {{ food_request.created_at|date:"j M Y, H:i" }}
                     </p>
 
+                    <!-- Food Request Status -->
                     <p>
                         <strong>Status:</strong>
 
@@ -48,54 +49,89 @@
                             <span class="request-status status-pending">
                                 Pending
                             </span>
+
                         {% elif food_request.status == "accepted" %}
                             <span class="request-status status-accepted">
                                 Accepted
                             </span>
+
                         {% elif food_request.status == "rejected" %}
                             <span class="request-status status-rejected">
                                 Rejected
                             </span>
+
+                        {% elif food_request.status == "cancelled" %}
+                            <span class="request-status status-cancelled">
+                                Cancelled
+                            </span>
+
                         {% else %}
                             {{ food_request.get_status_display }}
                         {% endif %}
                     </p>
 
-{% if food_request.collected_at %}
+                    <!-- FB-19: Confirm Food Collection -->
+                    {% if food_request.collected_at %}
 
-    <p class="collection-confirmed">
-        ✓ Collection confirmed
-    </p>
+                        <p class="collection-confirmed">
+                            ✓ Collection confirmed
+                        </p>
 
-    <p>
-        <strong>Collected on:</strong>
-        {{ food_request.collected_at|date:"j M Y, H:i" }}
-    </p>
+                        <p>
+                            <strong>Collected on:</strong>
+                            {{ food_request.collected_at|date:"j M Y, H:i" }}
+                        </p>
 
-{% elif food_request.status == "accepted" %}
+                    {% elif food_request.status == "accepted" %}
 
-    {% if food_request.food_listing.collection_deadline > now %}
+                        {% if food_request.food_listing.collection_deadline > now %}
 
-        <form method="post"
-              action="{% url 'confirm_food_collection' food_request.id %}">
+                            <form
+                                method="post"
+                                action="{% url 'confirm_food_collection' food_request.id %}"
+                            >
+                                {% csrf_token %}
 
-            {% csrf_token %}
+                                <button
+                                    type="submit"
+                                    class="btn-primary"
+                                >
+                                    Confirm Collection
+                                </button>
+                            </form>
 
-            <button type="submit" class="btn-primary">
-                Confirm Collection
-            </button>
+                        {% else %}
 
-        </form>
+                            <p class="collection-expired">
+                                Collection deadline has expired.
+                            </p>
 
-    {% else %}
+                        {% endif %}
 
-        <p class="collection-expired">
-            Collection deadline has expired.
-        </p>
+                    {% endif %}
 
-    {% endif %}
+                    <!-- FB-33: Cancel Food Request -->
+                    {% if food_request.status == "pending" or food_request.status == "accepted" %}
 
-{% endif %}
+                        {% if not food_request.collected_at %}
+
+                            <form
+                                method="post"
+                                action="{% url 'cancel_food_request' food_request.id %}"
+                            >
+                                {% csrf_token %}
+
+                                <button
+                                    type="submit"
+                                    class="btn-secondary"
+                                >
+                                    Cancel Request
+                                </button>
+                            </form>
+
+                        {% endif %}
+
+                    {% endif %}
 
                 </div>
 

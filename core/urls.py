@@ -66,5 +66,11 @@ path(
     views.reject_food_request,
     name="reject_food_request",
 ),
+
+path(
+    "my-requests/<int:request_id>/cancel/",
+    views.cancel_food_request,
+    name="cancel_food_request",
+),
 ]
 

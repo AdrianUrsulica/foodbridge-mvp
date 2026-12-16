@@ -615,3 +615,88 @@ def donation_history(request):
         "core/donation_history.html",
         {"donations": donations},
     )
+
+@login_required
+def cancel_food_request(request, request_id):
+    # Only POST requests are allowed.
+    if request.method != "POST":
+        return HttpResponseNotAllowed(["POST"])
+
+    # Only Recipients can cancel their requests.
+    if request.user.role != User.Role.RECIPIENT:
+        raise PermissionDenied(
+            "Only Recipients can cancel food requests."
+        )
+
+    with transaction.atomic():
+        food_request = get_object_or_404(
+            FoodRequest.objects.select_for_update(),
+            pk=request_id,
+            recipient=request.user,
+        )
+
+        listing = get_object_or_404(
+            FoodListing.objects.select_for_update(),
+            pk=food_request.food_listing_id,
+        )
+
+        # Only Pending or Accepted requests can be cancelled.
+        if food_request.status not in (
+            FoodRequest.Status.PENDING,
+            FoodRequest.Status.ACCEPTED,
+        ):
+            messages.error(
+                request,
+                "This food request cannot be cancelled."
+            )
+            return redirect("my_food_requests")
+
+        # Collected requests cannot be cancelled.
+        if food_request.collected_at is not None:
+            messages.error(
+                request,
+                "Collected food requests cannot be cancelled."
+            )
+            return redirect("my_food_requests")
+
+        # FB-38: Protect completed donations from cancellation,
+        # even when the collection timestamp is missing.
+        if (
+            listing.status == FoodListing.Status.COMPLETED
+            or listing.completed_at is not None
+        ):
+            messages.error(
+                request,
+                "Requests associated with completed donations cannot be cancelled."
+            )
+            return redirect("my_food_requests")
+
+        was_accepted = (
+            food_request.status == FoodRequest.Status.ACCEPTED
+        )
+
+        # Update the request status.
+        food_request.status = FoodRequest.Status.CANCELLED
+        food_request.save(
+            update_fields=["status", "updated_at"]
+        )
+
+        # Reopen the listing only if the deadline has not expired
+        # and the donation has not been completed.
+        if (
+            was_accepted
+            and listing.status == FoodListing.Status.UNAVAILABLE
+            and listing.collection_deadline > timezone.now()
+            and listing.completed_at is None
+        ):
+            listing.status = FoodListing.Status.AVAILABLE
+            listing.save(
+                update_fields=["status", "updated_at"]
+            )
+
+    messages.success(
+        request,
+        "Food request cancelled successfully."
+    )
+
+    return redirect("my_food_requests")

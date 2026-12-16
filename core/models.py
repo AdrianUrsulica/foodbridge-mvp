@@ -94,6 +94,7 @@ class FoodRequest(models.Model):
         PENDING = "pending", "Pending"
         ACCEPTED = "accepted", "Accepted"
         REJECTED = "rejected", "Rejected"
+        CANCELLED = "cancelled", "Cancelled"
 
     recipient = models.ForeignKey(
         settings.AUTH_USER_MODEL,
